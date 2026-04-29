@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MemoryMate</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:           #07090f;
+  --sidebar:      #080b12;
+  --surface:      #0d1117;
+  --surface2:     #111827;
+  --surface3:     #1a2235;
+  --border:       rgba(148,163,184,0.08);
+  --border-hi:    rgba(99,179,237,0.2);
+  --accent:       #3b82f6;
+  --accent2:      #6366f1;
+  --accent3:      #8b5cf6;
+  --glow:         rgba(59,130,246,0.25);
+  --text:         #e2e8f0;
+  --text2:        #94a3b8;
+  --muted:        #64748b;
+  --muted2:       #374151;
+  --green:        #10b981;
+  --green-dim:    rgba(16,185,129,0.12);
+  --yellow:       #f59e0b;
+  --yellow-dim:   rgba(245,158,11,0.1);
+  --red:          #ef4444;
+  --red-dim:      rgba(239,68,68,0.1);
+  --blue-dim:     rgba(59,130,246,0.1);
+  --purple-dim:   rgba(139,92,246,0.1);
+  --user-bubble:  linear-gradient(145deg, #1d4ed8, #4338ca);
+  --memory-card:  rgba(99,102,241,0.08);
+  --progress-card:rgba(16,185,129,0.08);
+  --suggest-card: rgba(245,158,11,0.08);
+  --past-card:    rgba(139,92,246,0.08);
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+body {
+  font-family:'Inter',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  height:100vh;
+  display:flex;
+  overflow:hidden;
+  font-size:14px;
+}
+
+/* ===========================
+   SIDEBAR
+=========================== */
+.sidebar {
+  width:265px;
+  background:var(--sidebar);
+  border-right:1px solid var(--border);
+  display:flex;
+  flex-direction:column;
+  flex-shrink:0;
+  overflow:hidden;
+}
+
+.sidebar-logo {
+  padding:18px 16px 14px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.logo-mark {
+  width:32px;height:32px;
+  background:linear-gradient(135deg,var(--accent),var(--accent3));
+  border-radius:9px;
+  display:grid;place-items:center;
+  font-size:16px;
+  box-shadow:0 0 16px var(--glow);
+  flex-shrink:0;
+}
+
+.logo-text {
+  font-size:16px;font-weight:700;
+  letter-spacing:-0.5px;
+  background:linear-gradient(135deg,#93c5fd,#c4b5fd);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+
+.sidebar-actions {
+  padding:12px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+
+.new-btn {
+  display:flex;align-items:center;gap:8px;
+  padding:9px 12px;
+  background:var(--surface2);
+  border:1px solid var(--border-hi);
+  border-radius:9px;
+  color:var(--text2);
+  font-size:13px;font-weight:500;
+  cursor:pointer;transition:all .2s;
+  font-family:'Inter',sans-serif;
+  width:100%;
+}
+.new-btn:hover{background:var(--surface3);color:var(--text);border-color:rgba(99,102,241,.35);}
+.new-btn .nb-icon{font-size:14px;}
+
+/* Memory toggle */
+.mem-toggle-row {
+  display:flex;align-items:center;justify-content:space-between;
+  padding:8px 12px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:9px;
+}
+
+.mem-label {
+  display:flex;align-items:center;gap:7px;
+  font-size:12px;font-weight:500;color:var(--text2);
+}
+
+.mem-dot {
+  width:7px;height:7px;border-radius:50%;
+  background:var(--muted);
+  transition:background .3s;
+}
+.mem-dot.on{background:var(--green);box-shadow:0 0 6px rgba(16,185,129,.5);}
+
+.toggle-switch {
+  width:36px;height:20px;
+  background:var(--muted2);
+  border-radius:20px;
+  position:relative;cursor:pointer;
+  transition:background .3s;
+  border:none;outline:none;
+  flex-shrink:0;
+}
+.toggle-switch.on{background:var(--green);}
+.toggle-switch::after {
+  content:'';position:absolute;
+  top:2px;left:2px;
+  width:16px;height:16px;
+  background:#fff;border-radius:50%;
+  transition:transform .25s;
+  box-shadow:0 1px 4px rgba(0,0,0,.3);
+}
+.toggle-switch.on::after{transform:translateX(16px);}
+
+.mem-status-text {
+  font-size:10px;font-family:'JetBrains Mono',monospace;
+  color:var(--muted);
+  padding:0 2px;
+  min-width:44px;
+  text-align:right;
+}
+
+/* Sidebar nav */
+.sidebar-nav {
+  padding:10px 8px 6px;
+  display:flex;flex-direction:column;gap:2px;
+  border-bottom:1px solid var(--border);
+}
+
+.nav-item {
+  display:flex;align-items:center;gap:9px;
+  padding:8px 10px;border-radius:8px;
+  cursor:pointer;font-size:12.5px;color:var(--muted);
+  transition:all .15s;position:relative;
+}
+.nav-item:hover{background:var(--surface2);color:var(--text);}
+.nav-item.active{background:var(--surface2);color:#93c5fd;}
+.nav-item .ni{font-size:14px;width:16px;text-align:center;}
+.nav-badge {
+  margin-left:auto;
+  background:var(--surface3);
+  color:var(--muted);
+  font-size:10px;font-family:'JetBrains Mono',monospace;
+  padding:1px 6px;border-radius:10px;
+}
+
+.section-label {
+  padding:10px 16px 4px;
+  font-size:10px;font-weight:600;
+  color:var(--muted);
+  text-transform:uppercase;letter-spacing:1.2px;
+  font-family:'JetBrains Mono',monospace;
+}
+
+.recent-list {
+  flex:1;overflow-y:auto;
+  padding:4px 8px;
+  scrollbar-width:thin;scrollbar-color:var(--surface3) transparent;
+}
+
+.chat-item {
+  display:flex;align-items:center;gap:8px;
+  padding:7px 10px;border-radius:8px;
+  cursor:pointer;font-size:12px;color:var(--muted);
+  transition:all .15s;border:1px solid transparent;
+  overflow:hidden;
+}
+.chat-item:hover{background:var(--surface2);color:var(--text);border-color:var(--border);}
+.chat-item-text{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.chat-item-cat{
+  font-size:9px;font-family:'JetBrains Mono',monospace;
+  padding:1px 5px;border-radius:4px;
+  background:var(--surface3);color:var(--muted);
+  flex-shrink:0;text-transform:uppercase;
+}
+
+.sidebar-user {
+  padding:10px 12px;
+  border-top:1px solid var(--border);
+  display:flex;align-items:center;gap:9px;
+  background:var(--sidebar);
+}
+
+.user-av {
+  width:28px;height:28px;border-radius:7px;
+  background:linear-gradient(135deg,var(--accent),var(--accent3));
+  display:grid;place-items:center;font-size:12px;flex-shrink:0;
+}
+
+.user-name{font-size:12.5px;font-weight:500;flex:1;color:var(--text2);}
+
+.logout-a {
+  color:var(--muted);font-size:13px;cursor:pointer;
+  text-decoration:none;padding:3px 5px;border-radius:5px;
+  transition:color .2s;
+}
+.logout-a:hover{color:var(--red);}
+
+/* ===========================
+   MAIN
+=========================== */
+.main {
+  flex:1;display:flex;flex-direction:column;min-width:0;position:relative;
+  background:
+    radial-gradient(ellipse 60% 40% at 70% 0%, rgba(59,130,246,.04) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 30% 100%, rgba(139,92,246,.04) 0%, transparent 60%),
+    var(--bg);
+}
+
+.main-header {
+  padding:14px 24px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(7,9,15,.85);
+  backdrop-filter:blur(12px);
+  position:relative;z-index:10;
+  flex-shrink:0;
+}
+
+.header-left{display:flex;align-items:center;gap:10px;}
+.header-title{font-size:14px;font-weight:500;color:var(--text2);}
+
+.incognito-notice {
+  display:none;
+  align-items:center;gap:6px;
+  padding:4px 10px;border-radius:6px;
+  background:rgba(239,68,68,.1);
+  border:1px solid rgba(239,68,68,.2);
+  font-size:11px;color:#fca5a5;
+  font-family:'JetBrains Mono',monospace;
+}
+.incognito-notice.show{display:flex;}
+
+.header-right{display:flex;align-items:center;gap:8px;}
+
+.status-pill {
+  display:flex;align-items:center;gap:5px;
+  padding:4px 10px;border-radius:6px;
+  font-size:11px;font-family:'JetBrains Mono',monospace;
+  border:1px solid var(--border);color:var(--muted);
+}
+.status-pill .dot{width:6px;height:6px;border-radius:50%;background:var(--muted);}
+.status-pill.mem-on .dot{background:var(--green);box-shadow:0 0 5px rgba(16,185,129,.5);}
+.status-pill.mem-on{border-color:rgba(16,185,129,.25);color:#6ee7b7;}
+.status-pill.mem-off{border-color:rgba(239,68,68,.25);color:#fca5a5;}
+.status-pill.mem-off .dot{background:var(--red);}
+
+.model-pill {
+  padding:4px 10px;border-radius:6px;
+  font-size:11px;font-family:'JetBrains Mono',monospace;
+  border:1px solid var(--border);color:var(--muted);
+  background:var(--surface);
+}
+
+/* Views */
+.view{display:none;flex:1;flex-direction:column;overflow:hidden;}
+.view.active{display:flex;}
+
+/* ===========================
+   CHAT VIEW
+=========================== */
+.chat-box {
+  flex:1;overflow-y:auto;
+  padding:28px 12%;
+  display:flex;flex-direction:column;gap:20px;
+  scrollbar-width:thin;scrollbar-color:var(--surface3) transparent;
+}
+
+/* Empty state */
+.empty-state {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  flex:1;text-align:center;gap:14px;padding:60px 20px;
+}
+.empty-icon {
+  width:60px;height:60px;
+  background:linear-gradient(135deg,var(--accent),var(--accent3));
+  border-radius:16px;display:grid;place-items:center;font-size:28px;
+  box-shadow:0 0 30px var(--glow);margin-bottom:4px;
+}
+.empty-state h2{font-size:21px;font-weight:600;letter-spacing:-.4px;}
+.empty-state p{font-size:13px;color:var(--text2);max-width:340px;line-height:1.7;}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:4px;}
+.chip {
+  padding:7px 13px;border-radius:18px;font-size:12px;
+  background:var(--surface2);border:1px solid var(--border-hi);
+  color:var(--text2);cursor:pointer;transition:all .2s;
+}
+.chip:hover{background:var(--surface3);color:var(--text);border-color:rgba(99,102,241,.4);}
+
+/* Messages */
+.msg-row {
+  display:flex;gap:10px;
+  animation:msgIn .3s cubic-bezier(.16,1,.3,1);
+}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.msg-row.user{flex-direction:row-reverse;}
+
+.av {
+  width:28px;height:28px;border-radius:8px;
+  display:grid;place-items:center;font-size:13px;flex-shrink:0;margin-top:2px;
+}
+.av.bot{background:linear-gradient(135deg,var(--accent),var(--accent3));box-shadow:0 0 10px var(--glow);}
+.av.usr{background:var(--surface3);border:1px solid var(--border);}
+
+.bubble {
+  max-width:70%;
+  padding:11px 15px;
+  border-radius:12px;
+  font-size:13.5px;
+  line-height:1.75;
+  word-break:break-word;
+}
+.msg-row.user .bubble {
+  background:var(--user-bubble);
+  border-radius:12px 3px 12px 12px;
+  color:#fff;
+}
+.msg-row.bot .bubble {
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:3px 12px 12px 12px;
+  color:#cbd5e1;
+}
+
+/* Markdown inside bot bubble */
+.bubble h1,.bubble h2,.bubble h3 {
+  font-weight:600;margin-bottom:6px;margin-top:10px;line-height:1.4;
+}
+.bubble h1{font-size:16px;}
+.bubble h2{font-size:15px;color:#93c5fd;}
+.bubble h3{font-size:14px;color:#c4b5fd;}
+.bubble p{margin-bottom:6px;}
+.bubble ul,.bubble ol{margin-left:18px;margin-bottom:6px;}
+.bubble li{margin-bottom:3px;}
+.bubble code{
+  background:rgba(0,0,0,.35);border-radius:4px;
+  padding:1px 5px;font-size:12px;font-family:'JetBrains Mono',monospace;
+  color:#7dd3fc;
+}
+.bubble pre{
+  background:rgba(0,0,0,.4);border-radius:8px;
+  padding:10px 12px;margin:8px 0;overflow-x:auto;
+}
+.bubble pre code{background:none;padding:0;}
+.bubble strong{color:#e2e8f0;font-weight:600;}
+.bubble em{color:#94a3b8;}
+.bubble hr{border:none;border-top:1px solid var(--border);margin:8px 0;}
+
+/* Timestamp on hover */
+.msg-wrap{display:flex;flex-direction:column;gap:4px;max-width:70%;}
+.msg-row.user .msg-wrap{align-items:flex-end;}
+.msg-row.bot .msg-wrap{align-items:flex-start;}
+.msg-time{
+  font-size:10px;color:var(--muted);
+  font-family:'JetBrains Mono',monospace;
+  opacity:0;transition:opacity .2s;padding:0 3px;
+}
+.msg-row:hover .msg-time{opacity:1;}
+
+/* Past-topic card */
+.past-ref {
+  display:flex;align-items:flex-start;gap:8px;
+  background:var(--past-card);
+  border:1px solid rgba(139,92,246,.2);
+  border-radius:10px;padding:9px 13px;
+  font-size:12.5px;color:#c4b5fd;
+  margin-top:4px;
+  animation:msgIn .35s cubic-bezier(.16,1,.3,1);
+}
+.past-ref .pref-icon{font-size:14px;flex-shrink:0;margin-top:1px;}
+.past-ref a{color:#a78bfa;text-decoration:underline;cursor:pointer;}
+
+/* Memory points card */
+.memory-card {
+  background:var(--memory-card);
+  border:1px solid rgba(99,102,241,.2);
+  border-radius:10px;padding:10px 14px;
+  font-size:12.5px;color:#a5b4fc;
+  margin-top:4px;
+  animation:msgIn .35s cubic-bezier(.16,1,.3,1);
+}
+.memory-card .mc-header {
+  display:flex;align-items:center;gap:6px;
+  font-size:11px;font-weight:600;font-family:'JetBrains Mono',monospace;
+  color:#818cf8;text-transform:uppercase;letter-spacing:.8px;
+  margin-bottom:7px;
+}
+.memory-card ul{list-style:none;display:flex;flex-direction:column;gap:4px;}
+.memory-card li{display:flex;align-items:flex-start;gap:6px;}
+.memory-card li::before{content:'›';color:#6366f1;font-size:14px;flex-shrink:0;margin-top:-1px;}
+
+/* Progress card */
+.progress-card {
+  background:var(--progress-card);
+  border:1px solid rgba(16,185,129,.2);
+  border-radius:10px;padding:9px 13px;
+  font-size:12.5px;color:#6ee7b7;
+  margin-top:4px;
+  animation:msgIn .35s cubic-bezier(.16,1,.3,1);
+}
+.progress-card .pc-header{
+  display:flex;align-items:center;gap:6px;
+  font-size:11px;font-weight:600;font-family:'JetBrains Mono',monospace;
+  color:#34d399;text-transform:uppercase;letter-spacing:.8px;
+  margin-bottom:5px;
+}
+
+/* Suggestion card */
+.suggest-card {
+  background:var(--suggest-card);
+  border:1px solid rgba(245,158,11,.2);
+  border-radius:10px;padding:9px 13px;
+  font-size:12.5px;color:#fcd34d;
+  margin-top:4px;
+  display:flex;align-items:flex-start;gap:7px;
+  animation:msgIn .35s cubic-bezier(.16,1,.3,1);
+}
+
+/* Thinking */
+.thinking{display:flex;align-items:center;gap:5px;padding:11px 15px;}
+.td{width:6px;height:6px;background:#475569;border-radius:50%;animation:think 1.4s ease-in-out infinite;}
+.td:nth-child(2){animation-delay:.2s;}
+.td:nth-child(3){animation-delay:.4s;}
+@keyframes think{0%,60%,100%{transform:translateY(0);background:#475569;}30%{transform:translateY(-5px);background:#60a5fa;}}
+
+/* Cursor */
+.cursor{display:inline-block;width:2px;height:13px;background:#60a5fa;border-radius:2px;margin-left:2px;vertical-align:middle;animation:blink .8s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* ===========================
+   TOPICS / PROJECTS / PROGRESS VIEWS
+=========================== */
+.panel-view {
+  flex:1;overflow-y:auto;padding:28px 32px;
+  scrollbar-width:thin;scrollbar-color:var(--surface3) transparent;
+}
+
+.panel-header {
+  margin-bottom:24px;
+  padding-bottom:16px;
+  border-bottom:1px solid var(--border);
+}
+.panel-header h1{font-size:20px;font-weight:700;letter-spacing:-.4px;margin-bottom:4px;}
+.panel-header p{font-size:13px;color:var(--text2);}
+
+.panel-grid {
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;
+  margin-bottom:28px;
+}
+
+.stat-card {
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:12px;padding:16px 18px;
+  transition:border-color .2s;
+}
+.stat-card:hover{border-color:var(--border-hi);}
+.stat-label{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px;}
+.stat-val{font-size:26px;font-weight:700;letter-spacing:-1px;}
+.stat-sub{font-size:12px;color:var(--text2);margin-top:3px;}
+
+.section-title {
+  font-size:12px;font-weight:600;
+  color:var(--muted);
+  font-family:'JetBrains Mono',monospace;
+  text-transform:uppercase;letter-spacing:1px;
+  margin-bottom:10px;margin-top:20px;
+}
+
+.topic-list,.proj-list{display:flex;flex-direction:column;gap:8px;}
+
+.topic-row {
+  display:flex;align-items:center;gap:10px;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:10px;padding:11px 14px;
+  cursor:pointer;transition:all .2s;
+}
+.topic-row:hover{background:var(--surface3);border-color:var(--border-hi);}
+.topic-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.topic-name{flex:1;font-size:13px;font-weight:500;}
+.topic-count{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+.topic-last{font-size:11px;color:var(--muted);}
+
+.proj-row {
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:10px;padding:13px 16px;
+  transition:all .2s;cursor:pointer;
+}
+.proj-row:hover{background:var(--surface3);border-color:var(--border-hi);}
+.proj-top{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
+.proj-icon{font-size:16px;}
+.proj-name{font-size:13px;font-weight:600;}
+.proj-cat{
+  margin-left:auto;
+  font-size:10px;font-family:'JetBrains Mono',monospace;
+  padding:2px 7px;border-radius:5px;background:var(--surface3);color:var(--muted);
+  text-transform:uppercase;
+}
+.proj-snippet{font-size:12px;color:var(--text2);line-height:1.5;}
+.proj-time{font-size:11px;color:var(--muted);margin-top:5px;font-family:'JetBrains Mono',monospace;}
+
+/* Progress bars */
+.prog-row {
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:10px;padding:13px 16px;
+  margin-bottom:8px;
+}
+.prog-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.prog-name{font-size:13px;font-weight:500;}
+.prog-pct{font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--text2);}
+.prog-bar{height:5px;background:var(--surface3);border-radius:10px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:10px;transition:width .6s cubic-bezier(.16,1,.3,1);}
+.prog-meta{display:flex;justify-content:space-between;margin-top:6px;}
+.prog-cnt{font-size:11px;color:var(--muted);}
+.prog-date{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+
+.empty-panel {
+  text-align:center;padding:60px 20px;
+  color:var(--muted);font-size:13px;
+}
+.empty-panel .ep-icon{font-size:36px;margin-bottom:12px;}
+.empty-panel p{margin-top:6px;line-height:1.6;}
+
+/* ===========================
+   INPUT
+=========================== */
+.input-wrap {
+  padding:14px 12%;
+  border-top:1px solid var(--border);
+  background:rgba(7,9,15,.9);
+  backdrop-filter:blur(12px);
+  position:relative;z-index:5;
+  flex-shrink:0;
+}
+
+.input-box {
+  display:flex;align-items:flex-end;gap:8px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:9px 9px 9px 15px;
+  transition:border-color .2s,box-shadow .2s;
+}
+.input-box:focus-within{
+  border-color:rgba(99,102,241,.4);
+  box-shadow:0 0 0 3px rgba(99,102,241,.06);
+}
+
+.input-box textarea {
+  flex:1;background:transparent;border:none;color:var(--text);
+  font-family:'Inter',sans-serif;font-size:13.5px;line-height:1.6;
+  resize:none;outline:none;min-height:22px;max-height:150px;
+  overflow-y:auto;scrollbar-width:thin;
+}
+.input-box textarea::placeholder{color:var(--muted);}
+
+.send-btn {
+  width:34px;height:34px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border:none;border-radius:8px;color:#fff;font-size:15px;
+  cursor:pointer;display:grid;place-items:center;
+  transition:opacity .2s,transform .1s,box-shadow .2s;flex-shrink:0;
+  box-shadow:0 0 12px var(--glow);
+}
+.send-btn:hover{opacity:.85;transform:scale(1.05);}
+.send-btn:active{transform:scale(.95);}
+.send-btn:disabled{opacity:.3;cursor:not-allowed;transform:none;}
+
+.input-hint {
+  font-size:10px;color:var(--muted);
+  text-align:center;margin-top:7px;
+  font-family:'JetBrains Mono',monospace;
+}
+
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:4px;}
+
+@media(max-width:700px){
+  .sidebar{display:none;}
+  .chat-box,.input-wrap{padding-left:14px;padding-right:14px;}
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">🧠</div>
+    <span class="logo-text">MemoryMate</span>
+  </div>
+
+  <div class="sidebar-actions">
+    <button class="new-btn" onclick="newChat()">
+      <span class="nb-icon">✏️</span> New conversation
+    </button>
+
+    <!-- Memory Toggle -->
+    <div class="mem-toggle-row">
+      <div class="mem-label">
+        <span class="mem-dot" id="memDot"></span>
+        <span id="memLabelText">Memory</span>
+      </div>
+      <span class="mem-status-text" id="memStatusText">ON</span>
+      <button class="toggle-switch" id="memToggleBtn" onclick="toggleMemory()" title="Toggle memory / incognito"></button>
+    </div>
+  </div>
+
+  <div class="sidebar-nav">
+    <div class="nav-item active" id="navChat" onclick="switchView('chat')">
+      <span class="ni">💬</span> Chat
+    </div>
+    <div class="nav-item" id="navProjects" onclick="switchView('projects')">
+      <span class="ni">📁</span> Projects
+      <span class="nav-badge" id="projCount">0</span>
+    </div>
+    <div class="nav-item" id="navTopics" onclick="switchView('topics')">
+      <span class="ni">🏷️</span> Topics
+      <span class="nav-badge" id="topicCount">0</span>
+    </div>
+    <div class="nav-item" id="navProgress" onclick="switchView('progress')">
+      <span class="ni">📊</span> Progress
+    </div>
+  </div>
+
+  <div class="section-label">Recent Chats</div>
+
+  <div class="recent-list" id="recentList">
+    {% for chat in recent_chats %}
+    <div class="chat-item" onclick="loadChat({{ chat.id }})">
+      <span class="chat-item-text">{{ chat.user_msg[:34] }}</span>
+      <span class="chat-item-cat">{{ chat.category or 'GEN' }}</span>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="sidebar-user">
+    <div class="user-av">👤</div>
+    <span class="user-name">{{ user }}</span>
+    <a href="{{ url_for('logout') }}" class="logout-a" title="Logout">⏻</a>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="main-header">
+    <div class="header-left">
+      <span class="header-title" id="headerTitle">Conversation</span>
+      <div class="incognito-notice" id="incognitoNotice">
+        🕵️ Incognito — nothing is saved
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="status-pill mem-on" id="headerMemPill">
+        <span class="dot"></span>
+        <span id="headerMemText">Memory ON</span>
+      </div>
+      <div class="model-pill" id="modelPill">Groq · llama-3.3-70b</div>
+    </div>
+  </div>
+
+  <!-- ── CHAT VIEW ── -->
+  <div class="view active" id="viewChat" style="flex-direction:column;">
+    <div class="chat-box" id="chatBox">
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">🧠</div>
+        <h2>What's on your mind, {{ user }}?</h2>
+        <p>I remember your past conversations and learn over time. Ask me anything.</p>
+        <div class="chips">
+          <div class="chip" onclick="fillInput('Help me study something')">📚 Study help</div>
+          <div class="chip" onclick="fillInput('Brainstorm ideas with me')">💡 Brainstorm</div>
+          <div class="chip" onclick="fillInput('What topics have I discussed?')">🗂️ My topics</div>
+          <div class="chip" onclick="fillInput('What did we discuss today?')">📅 Today's chats</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-wrap">
+      <div class="input-box">
+        <textarea id="msgInput" placeholder="Ask anything… (Shift+Enter for new line)"
+          rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMsg()" title="Send (Enter)">➤</button>
+      </div>
+      <div class="input-hint">Enter to send · Shift+Enter for newline · <span id="hintMem">Memory ON — context remembered</span></div>
+    </div>
+  </div>
+
+  <!-- ── TOPICS VIEW ── -->
+  <div class="view" id="viewTopics">
+    <div class="panel-view">
+      <div class="panel-header">
+        <h1>🏷️ Topics</h1>
+        <p>All subjects you've explored, grouped by category.</p>
+      </div>
+      <div class="panel-grid" id="topicsStats"></div>
+      <div class="section-title">All Topics</div>
+      <div class="topic-list" id="topicList">
+        <div class="empty-panel"><div class="ep-icon">🏷️</div><p>No topics yet.<br>Start chatting to build your knowledge map.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PROJECTS VIEW ── -->
+  <div class="view" id="viewProjects">
+    <div class="panel-view">
+      <div class="panel-header">
+        <h1>📁 Projects & Goals</h1>
+        <p>Ongoing tasks, learning goals, and projects tracked from your conversations.</p>
+      </div>
+      <div class="panel-grid" id="projectsStats"></div>
+      <div class="section-title">Active Items</div>
+      <div class="proj-list" id="projectList">
+        <div class="empty-panel"><div class="ep-icon">📁</div><p>No projects yet.<br>Mention tasks, goals, or projects in chat to track them here.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PROGRESS VIEW ── -->
+  <div class="view" id="viewProgress">
+    <div class="panel-view">
+      <div class="panel-header">
+        <h1>📊 Progress</h1>
+        <p>How your knowledge and activity has grown over time.</p>
+      </div>
+      <div class="panel-grid" id="progressStats"></div>
+      <div class="section-title">Topic Depth</div>
+      <div id="progressBars">
+        <div class="empty-panel"><div class="ep-icon">📊</div><p>No progress data yet.<br>Chat more to see your learning journey.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── State ────────────────────────────────────────────────────
+let memoryOn = {{ 'true' if memory_on else 'false' }};
+let currentView = 'chat';
+const CAT_COLORS = {
+  'Learning':'#3b82f6','Tech':'#6366f1','Project':'#8b5cf6',
+  'Task':'#f59e0b','Goal':'#10b981','Health':'#ef4444',
+  'Finance':'#06b6d4','Personal':'#ec4899','General':'#64748b'
+};
+
+// ── Init ─────────────────────────────────────────────────────
+function initUI() {
+  applyMemoryState(false);
+  loadSidebarData();
+}
+
+// ── Memory toggle ────────────────────────────────────────────
+async function toggleMemory() {
+  try {
+    const res = await fetch('/toggle_memory', { method:'POST' });
+    const d   = await res.json();
+    memoryOn  = d.memory_on;
+    applyMemoryState(true);
+  } catch(e) {}
+}
+
+function applyMemoryState(animate) {
+  const dot    = document.getElementById('memDot');
+  const btn    = document.getElementById('memToggleBtn');
+  const notice = document.getElementById('incognitoNotice');
+  const pill   = document.getElementById('headerMemPill');
+  const pillTx = document.getElementById('headerMemText');
+  const hint   = document.getElementById('hintMem');
+  const stTx   = document.getElementById('memStatusText');
+
+  if (memoryOn) {
+    dot.className    = 'mem-dot on';
+    btn.className    = 'toggle-switch on';
+    pill.className   = 'status-pill mem-on';
+    pillTx.textContent = 'Memory ON';
+    hint.textContent   = 'Memory ON — context remembered';
+    stTx.textContent   = 'ON';
+    notice.classList.remove('show');
+  } else {
+    dot.className    = 'mem-dot';
+    btn.className    = 'toggle-switch';
+    pill.className   = 'status-pill mem-off';
+    pillTx.textContent = 'Incognito';
+    hint.textContent   = 'Incognito — nothing saved';
+    stTx.textContent   = 'OFF';
+    notice.classList.add('show');
+  }
+}
+
+// ── View switching ────────────────────────────────────────────
+function switchView(name) {
+  ['chat','topics','projects','progress'].forEach(v => {
+    document.getElementById('view'+cap(v)).classList.remove('active');
+    document.getElementById('nav'+cap(v)).classList.remove('active');
+  });
+  document.getElementById('view'+cap(name)).classList.add('active');
+  document.getElementById('nav'+cap(name)).classList.add('active');
+  document.getElementById('headerTitle').textContent = {
+    chat:'Conversation', topics:'Topics', projects:'Projects & Goals', progress:'Progress'
+  }[name];
+  currentView = name;
+  if (name !== 'chat') loadPanelData(name);
+}
+
+function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+
+// ── Load sidebar recent chats ─────────────────────────────────
+async function loadSidebarData() {
+  try {
+    const res  = await fetch('/api/sidebar');
+    const data = await res.json();
+    renderSidebar(data);
+  } catch(e) {}
+}
+
+function renderSidebar(data) {
+  const list = document.getElementById('recentList');
+  list.innerHTML = '';
+  (data.recent || []).forEach(c => {
+    const el = document.createElement('div');
+    el.className = 'chat-item';
+    el.innerHTML = `<span class="chat-item-text">${esc(c.user_msg.substring(0,34))}</span>
+      <span class="chat-item-cat">${(c.category||'GEN').substring(0,4).toUpperCase()}</span>`;
+    el.onclick = () => loadChat(c.id);
+    list.appendChild(el);
+  });
+  document.getElementById('projCount').textContent  = data.project_count || 0;
+  document.getElementById('topicCount').textContent = data.topic_count   || 0;
+}
+
+// ── Load panel data ───────────────────────────────────────────
+async function loadPanelData(panel) {
+  try {
+    const res  = await fetch('/api/panel/' + panel);
+    const data = await res.json();
+    if (panel === 'topics')   renderTopics(data);
+    if (panel === 'projects') renderProjects(data);
+    if (panel === 'progress') renderProgress(data);
+  } catch(e) {}
+}
+
+function renderTopics(data) {
+  // Stats
+  const sg = document.getElementById('topicsStats');
+  sg.innerHTML = `
+    <div class="stat-card"><div class="stat-label">Total Topics</div><div class="stat-val">${data.total}</div><div class="stat-sub">unique categories</div></div>
+    <div class="stat-card"><div class="stat-label">Most Active</div><div class="stat-val" style="font-size:18px">${data.top_cat||'–'}</div><div class="stat-sub">${data.top_cnt||0} conversations</div></div>
+    <div class="stat-card"><div class="stat-label">Total Chats</div><div class="stat-val">${data.total_chats}</div><div class="stat-sub">all time</div></div>
+  `;
+  // List
+  const tl = document.getElementById('topicList');
+  if (!data.topics || !data.topics.length) {
+    tl.innerHTML = '<div class="empty-panel"><div class="ep-icon">🏷️</div><p>No topics yet.<br>Start chatting to build your knowledge map.</p></div>';
+    return;
+  }
+  tl.innerHTML = '';
+  data.topics.forEach(t => {
+    const col = CAT_COLORS[t.category] || '#64748b';
+    tl.innerHTML += `
+      <div class="topic-row" onclick="fillAndSendTopic('${esc(t.category)}')">
+        <span class="topic-dot" style="background:${col}"></span>
+        <span class="topic-name">${esc(t.category)}</span>
+        <span class="topic-count">${t.count} chats</span>
+        <span class="topic-last">${t.last_date}</span>
+      </div>`;
+  });
+}
+
+function renderProjects(data) {
+  const sg = document.getElementById('projectsStats');
+  sg.innerHTML = `
+    <div class="stat-card"><div class="stat-label">Active Projects</div><div class="stat-val">${data.project_count}</div><div class="stat-sub">in progress</div></div>
+    <div class="stat-card"><div class="stat-label">Active Tasks</div><div class="stat-val">${data.task_count}</div><div class="stat-sub">tracked goals</div></div>
+    <div class="stat-card"><div class="stat-label">Learning Goals</div><div class="stat-val">${data.learning_count}</div><div class="stat-sub">topics studied</div></div>
+  `;
+  const pl = document.getElementById('projectList');
+  if (!data.items || !data.items.length) {
+    pl.innerHTML = '<div class="empty-panel"><div class="ep-icon">📁</div><p>No projects yet.<br>Mention tasks, goals, or projects in chat.</p></div>';
+    return;
+  }
+  pl.innerHTML = '';
+  const icons = {Project:'🗂️',Task:'✅',Goal:'🎯',Learning:'📚'};
+  data.items.forEach(item => {
+    pl.innerHTML += `
+      <div class="proj-row" onclick="loadChat(${item.id})">
+        <div class="proj-top">
+          <span class="proj-icon">${icons[item.category]||'📌'}</span>
+          <span class="proj-name">${esc(item.user_msg.substring(0,60))}</span>
+          <span class="proj-cat">${esc(item.category)}</span>
+        </div>
+        <div class="proj-snippet">${esc(item.ai_msg.substring(0,120))}…</div>
+        <div class="proj-time">${item.timestamp}</div>
+      </div>`;
+  });
+}
+
+function renderProgress(data) {
+  const sg = document.getElementById('progressStats');
+  sg.innerHTML = `
+    <div class="stat-card"><div class="stat-label">Total Conversations</div><div class="stat-val">${data.total}</div><div class="stat-sub">all time</div></div>
+    <div class="stat-card"><div class="stat-label">Today</div><div class="stat-val">${data.today}</div><div class="stat-sub">${data.today_date}</div></div>
+    <div class="stat-card"><div class="stat-label">This Week</div><div class="stat-val">${data.week}</div><div class="stat-sub">last 7 days</div></div>
+    <div class="stat-card"><div class="stat-label">Active Days</div><div class="stat-val">${data.active_days}</div><div class="stat-sub">days with activity</div></div>
+  `;
+  const pb = document.getElementById('progressBars');
+  if (!data.by_category || !data.by_category.length) {
+    pb.innerHTML = '<div class="empty-panel"><div class="ep-icon">📊</div><p>No data yet.</p></div>';
+    return;
+  }
+  const max = Math.max(...data.by_category.map(c => c.count), 1);
+  pb.innerHTML = '';
+  data.by_category.forEach(c => {
+    const pct = Math.round((c.count/max)*100);
+    const col = CAT_COLORS[c.category] || '#64748b';
+    pb.innerHTML += `
+      <div class="prog-row">
+        <div class="prog-top">
+          <span class="prog-name">${esc(c.category)}</span>
+          <span class="prog-pct">${c.count} chats</span>
+        </div>
+        <div class="prog-bar">
+          <div class="prog-fill" style="width:${pct}%;background:${col}"></div>
+        </div>
+        <div class="prog-meta">
+          <span class="prog-cnt">Last: ${c.last_date}</span>
+          <span class="prog-date">${pct}% of top</span>
+        </div>
+      </div>`;
+  });
+}
+
+// ── Chat ─────────────────────────────────────────────────────
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 150) + 'px';
+}
+
+function fillInput(text) {
+  const inp = document.getElementById('msgInput');
+  inp.value = text;
+  inp.focus();
+  autoResize(inp);
+}
+
+function fillAndSendTopic(cat) {
+  switchView('chat');
+  setTimeout(() => {
+    fillInput('Tell me about my ' + cat + ' conversations and progress');
+    sendMsg();
+  }, 100);
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); }
+}
+
+function hideEmpty() {
+  const es = document.getElementById('emptyState');
+  if (es) es.remove();
+}
+
+function getNow() {
+  return new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+}
+
+function addUserMsg(text) {
+  hideEmpty();
+  const box = document.getElementById('chatBox');
+  const row = document.createElement('div');
+  row.className = 'msg-row user';
+  row.innerHTML = `
+    <div class="av usr">👤</div>
+    <div class="msg-wrap">
+      <div class="bubble">${esc(text)}</div>
+      <div class="msg-time">${getNow()}</div>
+    </div>`;
+  box.appendChild(row);
+  box.scrollTop = box.scrollHeight;
+}
+
+function addThinking() {
+  const box = document.getElementById('chatBox');
+  const row = document.createElement('div');
+  row.className = 'msg-row bot';
+  row.id = 'thinkRow';
+  row.innerHTML = `
+    <div class="av bot">🧠</div>
+    <div class="bubble"><div class="thinking"><div class="td"></div><div class="td"></div><div class="td"></div></div></div>`;
+  box.appendChild(row);
+  box.scrollTop = box.scrollHeight;
+}
+
+function removeThinking() {
+  const r = document.getElementById('thinkRow');
+  if (r) r.remove();
+}
+
+// Markdown-ish renderer (simple)
+function renderMd(text) {
+  return text
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*([^*]+)\*/g,'<em>$1</em>')
+    .replace(/`([^`]+)`/g,'<code>$1</code>')
+    .replace(/^### (.+)$/gm,'<h3>$1</h3>')
+    .replace(/^## (.+)$/gm,'<h2>$1</h2>')
+    .replace(/^# (.+)$/gm,'<h1>$1</h1>')
+    .replace(/^[-•] (.+)$/gm,'<li>$1</li>')
+    .replace(/(<li>.*<\/li>)/gs,'<ul>$1</ul>')
+    .replace(/\n{2,}/g,'</p><p>')
+    .replace(/\n/g,'<br>');
+}
+
+async function typeWriter(el, html, speed = 14) {
+  return new Promise(resolve => {
+    // Strip tags for typing, then set innerHTML at end for proper rendering
+    // For simplicity: type character by character on raw text, apply markdown after
+    const text = html;
+    let i = 0;
+    const cursor = document.createElement('span');
+    cursor.className = 'cursor';
+    el.appendChild(cursor);
+
+    function step() {
+      if (i < text.length) {
+        cursor.insertAdjacentText('beforebegin', text.charAt(i));
+        i++;
+        document.getElementById('chatBox').scrollTop = 99999;
+        setTimeout(step, speed);
+      } else {
+        cursor.remove();
+        // Now render as proper markdown
+        el.innerHTML = renderMd(text);
+        document.getElementById('chatBox').scrollTop = 99999;
+        resolve();
+      }
+    }
+    step();
+  });
+}
+
+async function addBotMsg(text, doType = true) {
+  removeThinking();
+  const box = document.getElementById('chatBox');
+  const row = document.createElement('div');
+  row.className = 'msg-row bot';
+  row.innerHTML = `
+    <div class="av bot">🧠</div>
+    <div class="msg-wrap">
+      <div class="bubble"></div>
+      <div class="msg-time">${getNow()}</div>
+    </div>`;
+  box.appendChild(row);
+  const bubble = row.querySelector('.bubble');
+  if (doType) {
+    await typeWriter(bubble, text, 14);
+  } else {
+    bubble.innerHTML = renderMd(text);
+  }
+  box.scrollTop = box.scrollHeight;
+}
+
+function addPastRef(insight, chatId) {
+  if (!insight) return;
+  const box = document.getElementById('chatBox');
+  const el  = document.createElement('div');
+  el.className = 'past-ref';
+  el.innerHTML = `<span class="pref-icon">🔗</span>
+    <span>${esc(insight)} ${chatId ? `<a onclick="loadChat(${chatId})">View that chat →</a>` : ''}</span>`;
+  box.appendChild(el);
+  box.scrollTop = box.scrollHeight;
+}
+
+function addMemoryCard(points) {
+  if (!points || !points.length) return;
+  const box = document.getElementById('chatBox');
+  const el  = document.createElement('div');
+  el.className = 'memory-card';
+  el.innerHTML = `<div class="mc-header">🧠 From Memory</div>
+    <ul>${points.map(p => `<li>${esc(p.replace(/^[•\-\*]\s*/,''))}</li>`).join('')}</ul>`;
+  box.appendChild(el);
+  box.scrollTop = box.scrollHeight;
+}
+
+function addProgressCard(text) {
+  if (!text) return;
+  const box = document.getElementById('chatBox');
+  const el  = document.createElement('div');
+  el.className = 'progress-card';
+  el.innerHTML = `<div class="pc-header">📈 Progress</div>${esc(text)}`;
+  box.appendChild(el);
+  box.scrollTop = box.scrollHeight;
+}
+
+function addSuggestCard(text) {
+  if (!text) return;
+  const box = document.getElementById('chatBox');
+  const el  = document.createElement('div');
+  el.className = 'suggest-card';
+  el.innerHTML = `<span>✨</span><span>${esc(text)}</span>`;
+  box.appendChild(el);
+  box.scrollTop = box.scrollHeight;
+}
+
+async function sendMsg() {
+  const inp = document.getElementById('msgInput');
+  const btn = document.getElementById('sendBtn');
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = '';
+  autoResize(inp);
+  btn.disabled = true;
+
+  if (currentView !== 'chat') switchView('chat');
+  addUserMsg(text);
+  addThinking();
+
+  try {
+    const res  = await fetch('/chat', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ q: text })
+    });
+    const data = await res.json();
+
+    await addBotMsg(data.fresh_answer || 'Sorry, I had trouble responding.');
+
+    // Past reference card (only if has_memory and there's insight)
+    if (data.has_memory && data.memory_insight) {
+      addPastRef(data.memory_insight, null);
+    }
+
+    // Memory bullet points
+    if (data.has_memory && data.memory_points && data.memory_points.length) {
+      addMemoryCard(data.memory_points);
+    }
+
+    // Progress
+    if (data.progress) addProgressCard(data.progress);
+
+    // Suggestion
+    if (data.suggestion) addSuggestCard(data.suggestion);
+
+    // Refresh sidebar
+    loadSidebarData();
+
+  } catch(e) {
+    removeThinking();
+    const box = document.getElementById('chatBox');
+    const row = document.createElement('div');
+    row.className = 'msg-row bot';
+    row.innerHTML = `<div class="av bot">🧠</div>
+      <div class="bubble" style="color:#fca5a5">⚠️ Connection error. Please try again.</div>`;
+    box.appendChild(row);
+  } finally {
+    btn.disabled = false;
+    inp.focus();
+  }
+}
+
+async function loadChat(chatId) {
+  if (currentView !== 'chat') switchView('chat');
+  const box = document.getElementById('chatBox');
+  box.innerHTML = '';
+  addThinking();
+  try {
+    const res  = await fetch(`/chat/${chatId}`);
+    const data = await res.json();
+    removeThinking();
+    if (data.user_msg) {
+      addUserMsg(data.user_msg);
+      await addBotMsg(data.ai_msg, false);
+      if (data.timestamp) {
+        const info = document.createElement('div');
+        info.style.cssText = 'text-align:center;font-size:11px;color:var(--muted);font-family:JetBrains Mono,monospace;padding:4px;';
+        info.textContent = '📅 ' + data.timestamp;
+        box.appendChild(info);
+      }
+    } else if (data.summary) {
+      await addBotMsg(data.summary, false);
+    }
+  } catch(e) { removeThinking(); }
+}
+
+function newChat() {
+  const box = document.getElementById('chatBox');
+  box.innerHTML = `
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon">🧠</div>
+      <h2>New Conversation</h2>
+      <p>Memory is still active. I remember everything from before.</p>
+      <div class="chips">
+        <div class="chip" onclick="fillInput('Help me study something')">📚 Study</div>
+        <div class="chip" onclick="fillInput('What topics have I discussed?')">🗂️ My topics</div>
+        <div class="chip" onclick="fillInput('What did we discuss today?')">📅 Today</div>
+        <div class="chip" onclick="fillInput('Show my tasks and goals')">✅ Tasks</div>
+      </div>
+    </div>`;
+  if (currentView !== 'chat') switchView('chat');
+}
+
+function esc(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+initUI();
+</script>
+</body>
+</html>

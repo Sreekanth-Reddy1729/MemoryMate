@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register — MemoryMate</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080c14;
+    --surface: #0e1520;
+    --surface2: #141d2e;
+    --border: rgba(99,179,237,0.12);
+    --accent: #3b82f6;
+    --accent2: #6366f1;
+    --glow: rgba(59,130,246,0.35);
+    --text: #e2e8f0;
+    --muted: #64748b;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(59,130,246,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59,130,246,0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    animation: gridMove 20s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes gridMove { 0%{transform:translateY(0)} 100%{transform:translateY(48px)} }
+
+  .orb {
+    position: fixed; border-radius: 50%; filter: blur(80px);
+    pointer-events: none; animation: floatOrb 12s ease-in-out infinite alternate;
+  }
+  .orb1 { width:340px;height:340px;background:rgba(99,102,241,0.14);top:-80px;left:-60px;animation-duration:14s; }
+  .orb2 { width:260px;height:260px;background:rgba(59,130,246,0.12);bottom:-40px;right:-60px;animation-duration:18s;animation-delay:-6s; }
+  @keyframes floatOrb {
+    from { transform:translate(0,0) scale(1); }
+    to   { transform:translate(30px,20px) scale(1.1); }
+  }
+
+  .page-wrap {
+    display: flex;
+    align-items: center;
+    gap: 80px;
+    padding: 40px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 360px;
+  }
+
+  .brand-logo {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 8px;
+  }
+
+  .brand-icon {
+    width:44px;height:44px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius:12px;display:grid;place-items:center;font-size:22px;
+    box-shadow: 0 0 20px var(--glow);
+  }
+
+  .brand-name {
+    font-size:26px;font-weight:700;
+    background:linear-gradient(135deg,#93c5fd,#a5b4fc);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    letter-spacing:-0.5px;
+  }
+
+  .brand h1 {
+    font-size:38px;font-weight:700;line-height:1.2;letter-spacing:-1px;color:#f1f5f9;
+  }
+  .brand h1 span {
+    background:linear-gradient(135deg,#60a5fa,#818cf8);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  }
+
+  .brand p { font-size:15px;color:var(--muted);line-height:1.7;font-weight:300; }
+
+  .steps { display:flex;flex-direction:column;gap:16px;margin-top:8px; }
+  .step { display:flex;align-items:flex-start;gap:14px; }
+  .step-num {
+    width:26px;height:26px;border-radius:8px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    display:grid;place-items:center;font-size:11px;font-weight:700;flex-shrink:0;
+    font-family:'JetBrains Mono',monospace;
+  }
+  .step-text { font-size:13.5px;color:#94a3b8;padding-top:4px; }
+
+  /* Card */
+  .card {
+    background:var(--surface);border:1px solid var(--border);border-radius:20px;
+    padding:40px;width:400px;
+    box-shadow:0 25px 60px rgba(0,0,0,0.5),0 0 0 1px rgba(255,255,255,0.03);
+    backdrop-filter:blur(12px);
+    animation:cardIn 0.6s cubic-bezier(0.16,1,0.3,1);
+  }
+  @keyframes cardIn {
+    from{opacity:0;transform:translateY(24px) scale(0.97)}
+    to{opacity:1;transform:translateY(0) scale(1)}
+  }
+
+  .card-header { margin-bottom:28px; }
+  .card-header h2 { font-size:22px;font-weight:600;color:#f1f5f9;margin-bottom:6px; }
+  .card-header p { font-size:13px;color:var(--muted); }
+
+  .flash {
+    padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:18px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .flash.error{background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.25);color:#fca5a5}
+  .flash.success{background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.25);color:#6ee7b7}
+
+  .form { display:flex;flex-direction:column;gap:16px; }
+
+  .field { display:flex;flex-direction:column;gap:6px; }
+  .field label {
+    font-size:12px;font-weight:500;color:#94a3b8;
+    text-transform:uppercase;letter-spacing:0.6px;
+    font-family:'JetBrains Mono',monospace;
+  }
+
+  .field-wrap { position:relative; }
+  .field-wrap input {
+    width:100%;padding:12px 14px 12px 42px;
+    background:var(--surface2);border:1px solid rgba(148,163,184,0.1);
+    border-radius:10px;color:var(--text);
+    font-family:'Sora',sans-serif;font-size:14px;
+    transition:border-color 0.2s,box-shadow 0.2s;outline:none;
+  }
+  .field-wrap input:focus {
+    border-color:rgba(59,130,246,0.5);
+    box-shadow:0 0 0 3px rgba(59,130,246,0.1);
+  }
+  .field-icon {
+    position:absolute;left:13px;top:50%;transform:translateY(-50%);
+    color:var(--muted);font-size:16px;pointer-events:none;
+  }
+
+  /* Password strength */
+  .strength-bar { height:3px;border-radius:4px;background:var(--surface2);margin-top:6px;overflow:hidden; }
+  .strength-fill { height:100%;border-radius:4px;transition:width 0.3s,background 0.3s;width:0; }
+  .strength-label { font-size:11px;color:var(--muted);margin-top:4px;font-family:'JetBrains Mono',monospace; }
+
+  .btn {
+    padding:13px;border:none;border-radius:10px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff;font-family:'Sora',sans-serif;font-size:14px;font-weight:600;
+    cursor:pointer;transition:opacity 0.2s,transform 0.1s,box-shadow 0.2s;
+    box-shadow:0 4px 16px var(--glow);margin-top:4px;letter-spacing:0.3px;
+  }
+  .btn:hover{opacity:0.9;transform:translateY(-1px);box-shadow:0 6px 20px var(--glow)}
+  .btn:active{transform:translateY(0)}
+
+  .terms {
+    font-size:12px;color:var(--muted);text-align:center;line-height:1.6;
+    margin-top:4px;
+  }
+  .terms a { color:#60a5fa;text-decoration:none; }
+
+  .card-footer {
+    text-align:center;margin-top:18px;font-size:13px;color:var(--muted);
+  }
+  .card-footer a { color:#60a5fa;text-decoration:none;font-weight:500;transition:color 0.2s; }
+  .card-footer a:hover { color:#93c5fd; }
+
+  @media(max-width:820px){
+    .page-wrap{flex-direction:column;gap:32px;padding:24px}
+    .brand{max-width:100%}
+    .brand h1{font-size:28px}
+    .card{width:100%;max-width:420px}
+  }
+</style>
+</head>
+<body>
+
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<div class="page-wrap">
+  <div class="brand">
+    <div class="brand-logo">
+      <div class="brand-icon">🧠</div>
+      <span class="brand-name">MemoryMate</span>
+    </div>
+    <h1>Start your<br><span>memory journey</span></h1>
+    <p>Join thousands of users who use MemoryMate to have smarter, more personal AI conversations.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-text">Create your account in seconds</div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-text">Start chatting — MemoryMate remembers everything</div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-text">Watch it get smarter with every conversation</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2>Create your account ✨</h2>
+      <p>Free forever. No credit card needed.</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">
+          {{ '⚠️' if category == 'error' else '✅' }} {{ message }}
+        </div>
+      {% endfor %}
+    {% endwith %}
+
+    <form class="form" method="POST" action="{{ url_for('register') }}">
+      <div class="field">
+        <label>Username</label>
+        <div class="field-wrap">
+          <span class="field-icon">👤</span>
+          <input type="text" name="username" id="username" placeholder="Choose a username" required autocomplete="username" minlength="3">
+        </div>
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <div class="field-wrap">
+          <span class="field-icon">✉️</span>
+          <input type="email" name="email" placeholder="your@email.com" required autocomplete="email">
+        </div>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <div class="field-wrap">
+          <span class="field-icon">🔒</span>
+          <input type="password" name="password" id="password" placeholder="Create a strong password" required autocomplete="new-password" oninput="checkStrength(this.value)">
+        </div>
+        <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+        <div class="strength-label" id="strengthLabel">— enter a password</div>
+      </div>
+      <div class="field">
+        <label>Confirm Password</label>
+        <div class="field-wrap">
+          <span class="field-icon">🔑</span>
+          <input type="password" name="confirm_password" placeholder="Repeat your password" required autocomplete="new-password">
+        </div>
+      </div>
+
+      <button type="submit" class="btn">Create Account →</button>
+      <p class="terms">By registering you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a></p>
+    </form>
+
+    <div class="card-footer">
+      Already have an account? <a href="{{ url_for('login') }}">Sign in</a>
+    </div>
+  </div>
+</div>
+
+<script>
+function checkStrength(val) {
+  const fill = document.getElementById('strengthFill');
+  const label = document.getElementById('strengthLabel');
+  let score = 0;
+  if (val.length >= 8) score++;
+  if (/[A-Z]/.test(val)) score++;
+  if (/[0-9]/.test(val)) score++;
+  if (/[^A-Za-z0-9]/.test(val)) score++;
+  const levels = [
+    { w:'0%',   c:'#ef4444', t:'— too short' },
+    { w:'25%',  c:'#ef4444', t:'weak' },
+    { w:'50%',  c:'#f59e0b', t:'fair' },
+    { w:'75%',  c:'#3b82f6', t:'good' },
+    { w:'100%', c:'#10b981', t:'strong ✓' },
+  ];
+  const l = val.length === 0 ? levels[0] : levels[score];
+  fill.style.width = l.w;
+  fill.style.background = l.c;
+  label.textContent = l.t;
+  label.style.color = l.c;
+}
+</script>
+
+</body>
+</html>

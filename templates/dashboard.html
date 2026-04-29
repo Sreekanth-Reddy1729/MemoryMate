@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MemoryMate</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif}
+body{display:flex;height:100vh;background:#0f172a;color:#fff}
+.sidebar{width:260px;background:#020617;padding:20px;display:flex;flex-direction:column;gap:20px}
+.logo{font-size:20px;font-weight:600}
+.menu{display:flex;flex-direction:column;gap:10px}
+.menu div{padding:10px;border-radius:8px;cursor:pointer;background:#0f172a}
+.menu div:hover{background:#1e293b}
+.recent{flex:1;overflow:auto}
+.chat-item{padding:8px;border-radius:6px;cursor:pointer}
+.chat-item:hover{background:#1e293b}
+.main{flex:1;display:flex;flex-direction:column}
+.header{padding:15px 25px;border-bottom:1px solid #1e293b;font-size:18px;display:flex;justify-content:space-between;align-items:center}
+.chat-box{flex:1;padding:25px;overflow:auto;display:flex;flex-direction:column;gap:15px}
+.msg{max-width:60%;padding:12px 16px;border-radius:12px;white-space:pre-wrap}
+.user{align-self:flex-end;background:#2563eb}
+.bot{align-self:flex-start;background:#1e293b}
+.input-area{display:flex;padding:15px;border-top:1px solid #1e293b}
+input{flex:1;padding:12px;border:none;border-radius:8px;background:#020617;color:#fff}
+button{margin-left:10px;padding:12px 18px;border:none;border-radius:8px;background:#2563eb;color:#fff;cursor:pointer}
+.loader{display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;background:#fff;border-radius:50%;animation:bounce 1.2s infinite}
+.dot:nth-child(2){animation-delay:.2s}
+.dot:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,80%,100%{transform:scale(0)}40%{transform:scale(1)}}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="logo">MemoryMate</div>
+  <div class="menu">
+    <div onclick="newChat()">New Chat</div>
+    <div>Projects</div>
+    <div>Topics</div>
+  </div>
+  <div class="recent" id="recentChats">
+    {% for chat in recent_chats %}
+      <div class="chat-item" onclick="loadChat({{ chat.id }})">
+        Summary: {{ chat.user_msg[:30] }}...
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Main Chat -->
+<div class="main">
+  <div class="header">
+    <span>Hi, {{ user }} 👋</span>
+    <a href="{{ url_for('logout') }}" style="color:#60a5fa;text-decoration:none;font-size:14px;">Logout</a>
+  </div>
+  <div class="chat-box" id="chatBox"></div>
+  <div class="input-area">
+    <input id="input" placeholder="Ask anything..."/>
+    <button onclick="send()">Send</button>
+  </div>
+</div>
+
+<script>
+async function send(){
+  let input=document.getElementById('input')
+  let text=input.value.trim()
+  if(!text)return
+
+  let chatBox=document.getElementById('chatBox')
+
+  // User message
+  let userMsg=document.createElement('div')
+  userMsg.className='msg user'
+  userMsg.innerText=text
+  chatBox.appendChild(userMsg)
+  input.value=''
+
+  // Loader
+  let loader=document.createElement('div')
+  loader.className='msg bot loader'
+  loader.innerHTML='<div class="dot"></div><div class="dot"></div><div class="dot"></div>'
+  chatBox.appendChild(loader)
+  chatBox.scrollTop=chatBox.scrollHeight
+
+  // Call backend
+  let res=await fetch("/chat",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({q:text})
+  })
+  let data=await res.json()
+  loader.remove()
+
+  // AI answer
+  let botMsg=document.createElement('div')
+  botMsg.className='msg bot'
+  botMsg.innerText=data.fresh_answer
+  chatBox.appendChild(botMsg)
+
+  // Memory insight
+  if(data.memory_insight){
+    let insight=document.createElement('div')
+    insight.className='msg bot'
+    insight.innerText=data.memory_insight
+    chatBox.appendChild(insight)
+  }
+
+  // Progress
+  if(data.progress){
+    let progress=document.createElement('div')
+    progress.className='msg bot'
+    progress.innerText=data.progress
+    chatBox.appendChild(progress)
+  }
+
+  // Suggestion
+  if(data.suggestion){
+    let suggestion=document.createElement('div')
+    suggestion.className='msg bot'
+    suggestion.innerText=data.suggestion
+    chatBox.appendChild(suggestion)
+  }
+
+  chatBox.scrollTop=chatBox.scrollHeight
+}
+
+// Load past chat summary only
+async function loadChat(chatId){
+  let res = await fetch(`/chat/${chatId}`)
+  let data = await res.json()
+  let chatBox = document.getElementById('chatBox')
+  chatBox.innerHTML = ''
+
+  let summaryMsg=document.createElement('div')
+  summaryMsg.className='msg bot'
+  summaryMsg.innerText=data.summary
+  chatBox.appendChild(summaryMsg)
+}
+
+// New chat clears box
+function newChat(){
+  document.getElementById('chatBox').innerHTML=''
+}
+</script>
+
+</body>
+</html>
